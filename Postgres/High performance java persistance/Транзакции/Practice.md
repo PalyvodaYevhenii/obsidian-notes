@@ -25,3 +25,10 @@
 
 - **Атомарные `UPDATE`-запросы (JPQL / Native SQL):** вместо чтения баланса в память и перезаписи выполняется прямой запрос вида `UPDATE Account a SET a.balance = a.balance - :amount WHERE a.id = :id AND a.balance >= :amount`. База данных сама гарантирует атомарность и защищает от потерянного обновления.
 - **Строгие уровни изоляции транзакций (`REPEATABLE_READ` / `SERIALIZABLE`):** на уровне СУБД (например, в PostgreSQL на уровне `REPEATABLE_READ`) база сама отследит, что строка была изменена параллельной транзакцией, и прервёт вторую транзакцию с ошибкой сериализации (`could not serialize access due to concurrent update`).
+
+### Non repeatable read
+
+**Проблема**: При READ COMMITTED повторный findById(1L) в TX1 возвращает старое значение из L1-кеша Hibernate (Application-level Repeatable Read), а нативный SQL (SELECT name FROM product WHERE id = 1) обходит кеш и читает уже новое значение, закоммиченное параллельной TX2 — внутри одной транзакции данные расходятся (non-repeatable read).
+
+**Фикс**: Поставили @Transactional(isolation = Isolation.REPEATABLE_READ) на TX1 (
+RepeatableReadDemoService). PostgreSQL фиксирует MVCC-снимок на момент первого запроса в TX1: TX2 не блокируется и коммитит изменение, а в TX1 и findById, и нативный SQL стабильно видят исходное значение

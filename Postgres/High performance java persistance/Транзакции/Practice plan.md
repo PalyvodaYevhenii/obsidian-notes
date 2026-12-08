@@ -1,4 +1,4 @@
-
+		
 # 🛠 Практический трекер: Транзакции и Кеширование в JPA / Hibernate
 *(По материалам книги «High-Performance Java Persistence» Влада Михалчи)*
 
@@ -7,13 +7,13 @@
 ## 📌 Раздел 1. Транзакции и уровни изоляции (Глава 7)
 
 ### 🔹 Блок A: Базовые уровни изоляции и аномалии чтения
-- [ ] **1. Dirty Read в Read Uncommitted** #transactions #isolation
+- [x] **1. Dirty Read в Read Uncommitted** #transactions #isolation
   - **Суть:** В таблице `Account(id=1, balance=100)`. Транзакция 1 меняет баланс на `500`, спит 300 мс и делает `ROLLBACK`. Транзакция 2 на уровне `READ_UNCOMMITTED` читает баланс во время паузы.
-  - **Проверка:** Транзакция 2 увидела `500` (грязные данные), хотя после отката в БД остался `100`.
-- [ ] **2. Read Committed: Защита от Dirty Read и снимок на запрос** #transactions #isolation
+  - **Проверка:** Транзакция 2 увидела `500` (грязaные данные), хотя после отката в БД остался `100`.
+- [x] **2. Read Committed: Защита от Dirty Read и снимок на запрос** #transactions #isolation
   - **Суть:** Повторить сценарий 1, но для Транзакции 2 выставить `READ_COMMITTED`. Во время паузы Транзакции 1 первый `SELECT` должен вернуть `100`. После `COMMIT` Транзакции 1 второй `SELECT` возвращает `500`.
   - **Проверка:** Убедиться, что грязные данные не видны, а снимок перечитывается на каждый запрос.
-- [ ] **3. Non-Repeatable Read и кэш первого уровня (L1)** #hibernate #persistence-context
+- [x] **3. Non-Repeatable Read и кэш первого уровня (L1)** #hibernate #persistence-context
   - **Суть:** В одной транзакции выполнить `find(Product.class, 1L)`. Параллельный поток в отдельной транзакции меняет имя и коммитит. Повторить `find()`, затем выполнить нативный SQL `SELECT name FROM product WHERE id = 1`.
   - **Проверка:** `find()` возвращает неизмененный объект из L1-кеша (*Application-level Repeatable Read*), а нативный SQL возвращает уже новое значение из БД.
 - [ ] **4. Write Skew (Перекос записи) в Repeatable Read** #transactions #anomalies
